@@ -1,0 +1,55 @@
+tools:
+  - name: calculate_average_score
+    description: "Calculates the average exam score for students matching specific criteria."
+    sql: >
+      SELECT AVG(Exam_Score) 
+      FROM `{{project}}.students.performance`
+      WHERE 
+        (:hours_studied IS NULL OR Hours_Studied >= :hours_studied)
+        AND (:attendance IS NULL OR Attendance >= :attendance)
+        AND (:sleep_hours IS NULL OR Sleep_Hours >= :sleep_hours)
+    parameters:
+      - name: hours_studied
+        type: integer
+        description: "Minimum number of hours studied."
+      - name: attendance
+        type: integer
+        description: "Minimum attendance percentage."
+      - name: sleep_hours
+        type: integer
+        description: "Minimum daily sleep hours."
+
+  - name: get_top_students
+    description: "Retrieves the top N students based on exam score."
+    sql: >
+      SELECT Exam_Score, Hours_Studied, Attendance, Sleep_Hours, School_Type, Gender
+      FROM `{{project}}.students.performance`
+      ORDER BY Exam_Score DESC
+      LIMIT :limit
+    parameters:
+      - name: limit
+        type: integer
+        description: "Number of students to retrieve. Default is 5."
+        default: 5
+
+  - name: analyze_parental_involvement
+    description: "Analyzes the average exam score grouped by parental involvement level."
+    sql: >
+      SELECT Parental_Involvement, AVG(Exam_Score) as avg_score, COUNT(*) as student_count
+      FROM `{{project}}.students.performance`
+      GROUP BY Parental_Involvement
+      ORDER BY avg_score DESC
+    parameters: []
+
+  - name: count_students_by_category
+    description: "Counts students based on a specific category attribute."
+    sql: >
+      SELECT {{category_column}}, COUNT(*) as count
+      FROM `{{project}}.students.performance`
+      GROUP BY {{category_column}}
+      ORDER BY count DESC
+    parameters:
+      - name: category_column
+        type: string
+        description: "Column name to group by (e.g., School_Type, Gender, Learning_Disabilities)."
+        allowed_values: ["School_Type", "Gender", "Learning_Disabilities", "Family_Income", "Teacher_Quality"]
